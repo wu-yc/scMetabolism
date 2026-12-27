@@ -44,7 +44,7 @@ randomized.svd <- function(A,K, q, method = 'rsvd', mkl.seed = -1) {
 
     out <- rsvd::rsvd(A,K,q=q)
   }else if (method == 'rsvd-mkl') {
-    if (!requireNamespace("fastRPCA", quietly = TRUE)) {
+    if (!nzchar(system.file(package = "fastRPCA"))) {
       stop("use.mkl = TRUE needs the fastRPCA package from https://github.com/KlugerLab/rpca-mkl")
     }
     fastPCAOut <- getExportedValue("fastRPCA", "fastPCA")(A, k=K, its=q, l=(K+10), seed=mkl.seed)

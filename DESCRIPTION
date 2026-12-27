@@ -16,7 +16,6 @@ biocViews:
 Imports: AUCell, BiocParallel, ggplot2 (>= 3.0.0), GSVA, Matrix, methods, rsvd,
     Seurat, SeuratObject, stats, VISION, wesanderson
 Suggests: testthat (>= 3.0.0)
-Enhances: fastRPCA
 Remotes: YosefLab/VISION@v3.0.2
 Roxygen: list(markdown = TRUE)
 Config/testthat/edition: 3
