@@ -18,9 +18,10 @@ jobs:
         config:
           - {os: macos-latest, r: release, deps: all}
           - {os: windows-latest, r: release, deps: all}
-          - {os: ubuntu-24.04, r: '4.5', deps: all}
-          # BiocParallel 1.46.0, which GSVA needs, does not compile with R 4.6 on
-          # Linux, so this job checks the package without its optional packages.
+          # On Linux, BiocParallel (needed by GSVA) is compiled from source and
+          # does not compile against the current BH 1.93.0-1.
+          - {os: ubuntu-24.04, r: release, deps: all, extra: ', BH@1.87.0-1'}
+          # Without the optional packages.
           - {os: ubuntu-24.04, r: release, deps: required}
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
@@ -35,7 +36,7 @@ jobs:
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           dependencies: ${{ matrix.config.deps == 'all' && '"all"' || '"hard"' }}
-          extra-packages: any::rcmdcheck, any::testthat
+          extra-packages: any::rcmdcheck, any::testthat${{ matrix.config.extra }}
       - uses: r-lib/actions/check-r-package@v2
         with:
           args: 'c("--no-manual", "--as-cran")'
