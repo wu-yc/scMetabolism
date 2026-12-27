@@ -10,7 +10,7 @@ permissions: read-all
 jobs:
   R-CMD-check:
     runs-on: ${{ matrix.config.os }}
-    name: ${{ matrix.config.os }} (R ${{ matrix.config.r }}, ${{ matrix.config.deps }} packages)
+    name: ${{ matrix.config.os }} (R ${{ matrix.config.r }}, ${{ matrix.config.deps }} packages${{ matrix.config.gsva }})
     timeout-minutes: 90
     strategy:
       fail-fast: false
@@ -18,11 +18,8 @@ jobs:
         config:
           - {os: macos-latest, r: release, deps: all}
           - {os: windows-latest, r: release, deps: all}
-          # On Linux, BiocParallel (needed by GSVA) is compiled from source and
-          # does not compile against the current BH 1.93.0-1.
-          - {os: ubuntu-24.04, r: release, deps: all, extra: ', BH@1.87.0-1'}
-          # Without the optional packages.
           - {os: ubuntu-24.04, r: release, deps: required}
+          - {os: ubuntu-24.04, r: release, deps: required, gsva: ' and GSVA'}
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       R_KEEP_PKG_SOURCE: yes
@@ -36,7 +33,16 @@ jobs:
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           dependencies: ${{ matrix.config.deps == 'all' && '"all"' || '"hard"' }}
-          extra-packages: any::rcmdcheck, any::testthat${{ matrix.config.extra }}
+          extra-packages: any::rcmdcheck, any::testthat, any::remotes, any::BiocManager
+      # BiocParallel, which GSVA needs, is compiled from source on Linux and does
+      # not compile against BH 1.93.0-1.
+      - name: Install GSVA with an older BH
+        if: matrix.config.gsva
+        run: |
+          remotes::install_version("BH", "1.87.0-1", upgrade = "never")
+          BiocManager::install("GSVA", update = FALSE, ask = FALSE)
+          stopifnot(requireNamespace("GSVA"))
+        shell: Rscript {0}
       - uses: r-lib/actions/check-r-package@v2
         with:
           args: 'c("--no-manual", "--as-cran")'
