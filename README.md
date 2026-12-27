@@ -9,12 +9,16 @@
 
 ## Install
 
-`AUCell` and `GSVA` come from Bioconductor and `VISION` comes from GitHub:
+`AUCell` comes from Bioconductor and `VISION` comes from GitHub:
 
     install.packages(c("BiocManager", "remotes"))
-    BiocManager::install(c("AUCell", "GSVA"))
+    BiocManager::install("AUCell")
     remotes::install_github("YosefLab/VISION@v3.0.2")
     remotes::install_github("wu-yc/scMetabolism")
+
+The methods `ssGSEA` and `GSVA` also need the `GSVA` package:
+
+    BiocManager::install("GSVA")
 
 See [NEWS.md](NEWS.md) for what changed in each version.
 

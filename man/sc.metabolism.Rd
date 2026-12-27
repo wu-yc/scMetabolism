@@ -18,7 +18,8 @@ frame, a matrix or a sparse matrix from the Matrix package. Row names must
 be human gene symbols.}
 
 \item{method}{Scoring method: \code{"VISION"}, \code{"AUCell"}, \code{"ssGSEA"} or \code{"GSVA"}.
-Upper and lower case are treated alike.}
+Upper and lower case are treated alike. \code{ssGSEA} and \code{GSVA} need the GSVA
+package from Bioconductor.}
 
 \item{imputation}{Whether to impute the data with \code{\link[=alra]{alra()}} before scoring.
 Needs at least 100 cells and 100 genes.}

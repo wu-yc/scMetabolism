@@ -16,7 +16,8 @@ sc.metabolism.Seurat(
 \item{obj}{A Seurat object with UMI counts in its \code{RNA} assay.}
 
 \item{method}{Scoring method: \code{"VISION"}, \code{"AUCell"}, \code{"ssGSEA"} or \code{"GSVA"}.
-Upper and lower case are treated alike.}
+Upper and lower case are treated alike. \code{ssGSEA} and \code{GSVA} need the GSVA
+package from Bioconductor.}
 
 \item{imputation}{Whether to impute the data with \code{\link[=alra]{alra()}} before scoring.
 Needs at least 100 cells and 100 genes.}

@@ -16,7 +16,8 @@
 #'   frame, a matrix or a sparse matrix from the Matrix package. Row names must
 #'   be human gene symbols.
 #' @param method Scoring method: `"VISION"`, `"AUCell"`, `"ssGSEA"` or `"GSVA"`.
-#'   Upper and lower case are treated alike.
+#'   Upper and lower case are treated alike. `ssGSEA` and `GSVA` need the GSVA
+#'   package from Bioconductor.
 #' @param imputation Whether to impute the data with [alra()] before scoring.
 #'   Needs at least 100 cells and 100 genes.
 #' @param ncores Number of CPU cores. Used by `VISION`, `ssGSEA` and `GSVA`;
@@ -55,6 +56,11 @@ sc.metabolism <- function(countexp, method = "VISION", imputation = FALSE,
                           "method")
   metabolism.type <- .match_choice(metabolism.type, c("KEGG", "REACTOME"),
                                    "metabolism.type")
+  if (method %in% c("ssGSEA", "GSVA") &&
+      !requireNamespace("GSVA", quietly = TRUE)) {
+    stop(method, " needs the GSVA package. Install it with ",
+         "BiocManager::install(\"GSVA\").", call. = FALSE)
+  }
   if (!is.logical(imputation) || length(imputation) != 1L || is.na(imputation)) {
     stop("`imputation` must be TRUE or FALSE.", call. = FALSE)
   }

@@ -36,6 +36,7 @@ test_that("empty genes and cells stay in place", {
 
 for (method in c("VISION", "AUCell", "ssGSEA", "GSVA")) {
   test_that(paste("imputation works with", method), {
+    if (method %in% c("ssGSEA", "GSVA")) skip_if_not_installed("GSVA")
     counts <- low_rank_counts()
     if (method == "GSVA") counts <- counts[, c(1:60, 151:210)]
     set.seed(1)

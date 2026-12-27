@@ -41,6 +41,7 @@ Function names, arguments and the place where scores are stored
 
 ## Installation
 
-* `data.table` and `GSEABase` are no longer needed.
+* `data.table` and `GSEABase` are no longer needed. `GSVA` is only needed for the
+  `ssGSEA` and `GSVA` methods and is no longer installed automatically.
 * The gene set files moved from `data` to `extdata` in the installed package.
 * Every exported function has a help page.

@@ -1,6 +1,7 @@
 for (method in c("VISION", "AUCell", "ssGSEA", "GSVA")) {
   for (type in c("KEGG", "REACTOME")) {
     test_that(paste(method, "scores", type, "and keeps cell names"), {
+      if (method %in% c("ssGSEA", "GSVA")) skip_if_not_installed("GSVA")
       counts <- example_counts(type = type)
       set.seed(1)
       scores <- quietly(sc.metabolism(counts, method = method, ncores = 1,
@@ -18,6 +19,7 @@ for (method in c("VISION", "AUCell", "ssGSEA", "GSVA")) {
 }
 
 test_that("method and gene set names ignore case", {
+  skip_if_not_installed("GSVA")
   counts <- example_counts()
   expect_equal(quietly(sc.metabolism(counts, "ssgsea", ncores = 1)),
                quietly(sc.metabolism(counts, "ssGSEA", ncores = 1, metabolism.type = "kegg")))

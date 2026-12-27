@@ -13,9 +13,9 @@ URL: https://github.com/wu-yc/scMetabolism
 BugReports: https://github.com/wu-yc/scMetabolism/issues
 Encoding: UTF-8
 biocViews:
-Imports: AUCell, BiocParallel, ggplot2 (>= 3.0.0), GSVA, Matrix, methods, rsvd,
-    Seurat, SeuratObject, stats, VISION, wesanderson
-Suggests: testthat (>= 3.0.0)
+Imports: AUCell, ggplot2 (>= 3.0.0), Matrix, methods, rsvd, Seurat,
+    SeuratObject, stats, VISION, wesanderson
+Suggests: BiocParallel, GSVA, testthat (>= 3.0.0)
 Remotes: YosefLab/VISION@v3.0.2
 Roxygen: list(markdown = TRUE)
 Config/testthat/edition: 3
