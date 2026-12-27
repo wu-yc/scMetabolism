@@ -150,6 +150,10 @@ scMetabolism also supports quantifying metabolism independent of Seurat.
 4. Hänzelmann S, et al. BMC Bioinformatics. 2013 Jan 16;14:7.
 5. George C. Linderman, et al. bioRxiv 2019.
 
+## License
+
+`scMetabolism` is distributed under the [GPL-3](LICENSE) license. The imputation code in `R/alra.R` comes from [ALRA](https://github.com/KlugerLab/ALRA) by George C. Linderman, Jun Zhao and Yuval Kluger, under the MIT license.
+
 ## Contact
 
 Qiang Gao, MD, PhD

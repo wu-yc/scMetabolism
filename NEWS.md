@@ -45,3 +45,10 @@ Function names, arguments and the place where scores are stored
   `ssGSEA` and `GSVA` methods and is no longer installed automatically.
 * The gene set files moved from `data` to `extdata` in the installed package.
 * Every exported function has a help page.
+
+## License
+
+* The package is licensed under GPL-3 throughout. The `LICENSE` file said BSD-3
+  while `DESCRIPTION` said GPL-3.
+* The bundled ALRA code carries the MIT license that its authors now use. It was
+  marked as not for commercial use before.
