@@ -20,6 +20,8 @@ The methods `ssGSEA` and `GSVA` also need the `GSVA` package:
 
     BiocManager::install("GSVA")
 
+On Linux, `GSVA` also needs the ImageMagick library, on Ubuntu `sudo apt-get install libmagick++-dev`.
+
 See [NEWS.md](NEWS.md) for what changed in each version.
 
 ### Tested versions

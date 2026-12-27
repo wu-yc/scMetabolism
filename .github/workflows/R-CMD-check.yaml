@@ -34,12 +34,12 @@ jobs:
         with:
           dependencies: ${{ matrix.config.deps == 'all' && '"all"' || '"hard"' }}
           extra-packages: any::rcmdcheck, any::testthat, any::remotes, any::BiocManager
-      # BiocParallel, which GSVA needs, is compiled from source on Linux and does
-      # not compile against BH 1.93.0-1.
-      - name: Install GSVA with an older BH
+      # setup-r-dependencies picks BiocParallel 1.46.0 from Bioconductor 3.23,
+      # which does not compile on Linux. BiocManager picks the current release.
+      - name: Install GSVA from the current Bioconductor release
         if: matrix.config.gsva
         run: |
-          remotes::install_version("BH", "1.87.0-1", upgrade = "never")
+          system("sudo apt-get install -y libmagick++-dev")
           BiocManager::install("GSVA", update = FALSE, ask = FALSE)
           stopifnot(requireNamespace("GSVA"))
         shell: Rscript {0}
