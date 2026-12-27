@@ -2,20 +2,64 @@
 % Please edit documentation in R/compute_metabolism.R
 \name{sc.metabolism}
 \alias{sc.metabolism}
-\title{scMetabolism}
+\title{Quantify metabolic pathway activity from a count matrix}
 \usage{
 sc.metabolism(
   countexp,
   method = "VISION",
-  imputation = F,
+  imputation = FALSE,
   ncores = 2,
   metabolism.type = "KEGG"
 )
 }
+\arguments{
+\item{countexp}{UMI counts with genes in rows and cells in columns: a data
+frame, a matrix or a sparse matrix from the Matrix package. Row names must
+be human gene symbols.}
+
+\item{method}{Scoring method: \code{"VISION"}, \code{"AUCell"}, \code{"ssGSEA"} or \code{"GSVA"}.
+Upper and lower case are treated alike. \code{ssGSEA} and \code{GSVA} need the GSVA
+package from Bioconductor.}
+
+\item{imputation}{Whether to impute the data with \code{\link[=alra]{alra()}} before scoring.
+Needs at least 100 cells and 100 genes.}
+
+\item{ncores}{Number of CPU cores. Used by \code{VISION}, \code{ssGSEA} and \code{GSVA};
+\code{AUCell} runs on one core.}
+
+\item{metabolism.type}{Pathway collection: \code{"KEGG"} (85 pathways) or
+\code{"REACTOME"} (82 pathways).}
+}
+\value{
+A data frame of scores with pathways in rows and cells in columns.
+Pathways with too few genes in the data are left out by the scoring method.
+}
 \description{
-scMetabolism
+Scores every cell for the metabolic pathways of KEGG or REACTOME. Use
+\code{\link[=sc.metabolism.Seurat]{sc.metabolism.Seurat()}} if your data are in a Seurat object.
 }
+\section{Reproducibility}{
+
+\code{AUCell} ranks genes with equal counts in random order, and the imputation
+uses a randomized decomposition. Call \code{\link[=set.seed]{set.seed()}} first to get the same
+scores every time.
+}
+
+\section{Memory}{
+
+Counts are kept sparse for \code{VISION}, \code{AUCell} and \code{ssGSEA}. \code{GSVA} and the
+imputation need the whole matrix in dense form, so they suit small datasets.
+}
+
 \examples{
-sc.metabolism()
+genes <- unique(unlist(lapply(
+  strsplit(readLines(system.file("extdata", "KEGG_metabolism_nc.gmt",
+                                 package = "scMetabolism")), "\t"),
+  function(x) x[-(1:2)]
+)))
+set.seed(1)
+counts <- matrix(rpois(length(genes) * 20, 1), ncol = 20,
+                 dimnames = list(genes, paste0("cell", 1:20)))
+scores <- sc.metabolism(counts, method = "VISION", ncores = 1)
+scores[1:3, 1:3]
 }
-\keyword{scMetabolism}

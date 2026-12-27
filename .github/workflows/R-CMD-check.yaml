@@ -1,0 +1,49 @@
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+name: R-CMD-check
+
+permissions: read-all
+
+jobs:
+  R-CMD-check:
+    runs-on: ${{ matrix.config.os }}
+    name: ${{ matrix.config.os }} (R ${{ matrix.config.r }}, ${{ matrix.config.deps }} packages${{ matrix.config.gsva }})
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        config:
+          - {os: macos-latest, r: release, deps: all}
+          - {os: windows-latest, r: release, deps: all}
+          - {os: ubuntu-24.04, r: release, deps: required}
+          - {os: ubuntu-24.04, r: release, deps: required, gsva: ' and GSVA'}
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      R_KEEP_PKG_SOURCE: yes
+      _R_CHECK_FORCE_SUGGESTS_: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: ${{ matrix.config.r }}
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          dependencies: ${{ matrix.config.deps == 'all' && '"all"' || '"hard"' }}
+          extra-packages: any::rcmdcheck, any::testthat, any::remotes, any::BiocManager
+      # setup-r-dependencies picks BiocParallel 1.46.0 from Bioconductor 3.23,
+      # which does not compile on Linux. BiocManager picks the current release.
+      - name: Install GSVA from the current Bioconductor release
+        if: matrix.config.gsva
+        run: |
+          system("sudo apt-get install -y libmagick++-dev")
+          BiocManager::install("GSVA", update = FALSE, ask = FALSE)
+          stopifnot(requireNamespace("GSVA"))
+        shell: Rscript {0}
+      - uses: r-lib/actions/check-r-package@v2
+        with:
+          args: 'c("--no-manual", "--as-cran")'
+          error-on: '"error"'

@@ -1,0 +1,6 @@
+.Rproj.user
+.Rhistory
+.RData
+*.Rcheck
+*.tar.gz
+tests/testthat/_problems

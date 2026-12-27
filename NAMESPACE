@@ -9,3 +9,18 @@ export(normalize_data)
 export(randomized.svd)
 export(sc.metabolism)
 export(sc.metabolism.Seurat)
+importFrom(ggplot2,
+  .data,
+  aes,
+  element_blank,
+  element_line,
+  element_text,
+  facet_wrap,
+  geom_boxplot,
+  geom_point,
+  ggplot,
+  labs,
+  scale_color_gradientn,
+  theme,
+  theme_bw
+)
