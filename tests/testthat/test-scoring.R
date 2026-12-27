@@ -41,6 +41,9 @@ test_that("data frame, dense and sparse input give the same scores", {
 
 test_that("VISION scores equal those of the full VISION analysis", {
   skip_on_cran()
+  # VISION's own default of two cores fails on Windows.
+  old <- options(mc.cores = 1L)
+  on.exit(options(old))
   counts <- example_counts(200)
   n_umi <- Matrix::colSums(counts)
   scaled <- t(t(as.matrix(counts)) / n_umi) * median(n_umi)

@@ -106,14 +106,16 @@ test_that("cells without a group are left out", {
 
 test_that("plots work without attaching other packages", {
   skip_on_cran()
-  path <- tempfile(fileext = ".rds")
-  saveRDS(scored_object(), path)
-  code <- sprintf(paste(
-    "obj <- readRDS('%s');",
-    "p <- scMetabolism::BoxPlot.metabolism(obj, '%s', 'group');",
-    "stopifnot(inherits(p, 'ggplot'), !'package:ggplot2' %%in%% search()); cat('fine')"
-  ), path, glycolysis)
-  output <- system2(file.path(R.home("bin"), "Rscript"), c("-e", shQuote(code)),
+  data <- normalizePath(tempfile(fileext = ".rds"), "/", mustWork = FALSE)
+  script <- tempfile(fileext = ".R")
+  saveRDS(scored_object(), data)
+  writeLines(c(
+    sprintf("obj <- readRDS('%s')", data),
+    sprintf("plot <- scMetabolism::BoxPlot.metabolism(obj, '%s', 'group')", glycolysis),
+    "stopifnot(inherits(plot, 'ggplot'), !'package:ggplot2' %in% search())",
+    "cat('fine')"
+  ), script)
+  output <- system2(file.path(R.home("bin"), "Rscript"), shQuote(script),
                     stdout = TRUE, stderr = FALSE)
   expect_match(paste(output, collapse = ""), "fine$")
 })

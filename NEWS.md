@@ -25,7 +25,8 @@ Function names, arguments and the place where scores are stored
   documented. Unknown values give a clear error instead of "object
   'signature_exp' not found".
 * `VISION` computes only the signature scores. It is much faster and no longer
-  fails in the projection, clustering and differential test steps.
+  fails in the projection, clustering and differential test steps. It also works
+  on Windows, where more than one core stopped it.
 * Counts stay sparse with `VISION`, `AUCell` and `ssGSEA`, so large datasets no
   longer stop with "problem too large".
 * Sparse matrices are accepted by `sc.metabolism()`.
