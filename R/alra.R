@@ -1,38 +1,53 @@
-#' scMetabolism
+#' Adaptively-thresholded low-rank approximation (ALRA)
 #'
-#' scMetabolism
-#' @param A
-#' @param K
-#' @param q
-#' @param A_norm
-#' @keywords scMetabolism
-#' @examples
-#' randomized.svd()
-#' normalize_data()
-#' choose_k()
-#' alra()
-#' @export randomized.svd normalize_data choose_k alra
-#' @export normalize_data choose_k alra
-#' @export choose_k alra
-#' @export alra
-
+#' Zero-preserving imputation of single-cell expression data, by George C.
+#' Linderman, Jun Zhao and Yuval Kluger. [sc.metabolism()] calls these functions
+#' when `imputation = TRUE`.
+#'
+#' @param A,A_norm Expression matrix with **cells in rows and genes in columns**.
+#'   `normalize_data()` takes counts; the other functions take its result.
+#' @param K Number of singular values to compute. Must not exceed the smallest
+#'   dimension of the matrix.
+#' @param q Number of additional power iterations.
+#' @param method `"rsvd"` or `"rsvd-mkl"`.
+#' @param thresh Number of standard deviations from the noise singular values at
+#'   which a singular value counts as signal.
+#' @param noise_start Index from which singular values are considered noise.
+#' @param k Rank of the approximation; 0 chooses it with `choose_k()`.
+#' @param quantile.prob Quantile of each gene used as its threshold.
+#' @param use.mkl Whether to use the Intel MKL based fastRPCA package, installed
+#'   from <https://github.com/KlugerLab/rpca-mkl>.
+#' @param mkl.seed Seed for fastRPCA. Otherwise use [set.seed()].
+#'
+#' @return `alra()` returns a list of three matrices: the low-rank approximation,
+#'   the same after thresholding, and the same after thresholding and scaling.
+#'   The third is the completed matrix. `choose_k()` returns the chosen rank with
+#'   its statistics, `normalize_data()` the log-normalized matrix and
+#'   `randomized.svd()` the decomposition.
+#' @references Linderman GC, Zhao J, Kluger Y. Zero-preserving imputation of
+#'   scRNA-seq data using low-rank approximation.
+#'   \doi{10.1101/397588}
+#' @name alra
+NULL
 
 #https://github.com/KlugerLab/ALRA
 #Citation: George C. Linderman, Jun Zhao, Yuval Kluger. Zero-preserving imputation of scRNA-seq data using low-rank approximation. bioRxiv. doi: https://doi.org/10.1101/397588
 #Copyright belongs to George C. Linderman, Jun Zhao, and Yuval Kluger
-#This file is same with https://github.com/KlugerLab/ALRA/blob/master/alra.R
+#Based on https://github.com/KlugerLab/ALRA/blob/master/alra.R
 #Not for commercial use!
 
-library(rsvd)
-
+#' @rdname alra
+#' @export randomized.svd
 randomized.svd <- function(A,K, q, method = 'rsvd', mkl.seed = -1) {
-  out <- setNames(vector("list", 3), c("u", "d", "v"))
+  out <- stats::setNames(vector("list", 3), c("u", "d", "v"))
   if (method == 'rsvd') {
 
-    out <- rsvd(A,K,q=q)
+    out <- rsvd::rsvd(A,K,q=q)
   }else if (method == 'rsvd-mkl') {
-    library(fastRPCA)
-    fastPCAOut <- fastPCA(A, k=K, its=q, l=(K+10), seed=mkl.seed)
+    if (!requireNamespace("fastRPCA", quietly = TRUE)) {
+      stop("use.mkl = TRUE needs the fastRPCA package from https://github.com/KlugerLab/rpca-mkl")
+    }
+    fastPCAOut <- getExportedValue("fastRPCA", "fastPCA")(A, k=K, its=q, l=(K+10), seed=mkl.seed)
     out$u <- fastPCAOut$U
     out$v <- fastPCAOut$V
     out$d <- diag(fastPCAOut$S)
@@ -41,13 +56,15 @@ randomized.svd <- function(A,K, q, method = 'rsvd', mkl.seed = -1) {
   }
   return(out)
 }
+#' @rdname alra
+#' @export normalize_data
 normalize_data <- function (A) {
   #  Simple convenience function to library and log normalize a matrix
 
   totalUMIPerCell <- rowSums(A);
   if (any(totalUMIPerCell == 0)) {
     toRemove <- which(totalUMIPerCell == 0)
-    A <- A[-toRemove,]
+    A <- A[-toRemove, , drop = FALSE]
     totalUMIPerCell <- totalUMIPerCell[-toRemove]
     cat(sprintf("Removed %d cells which did not express any genes\n", length(toRemove)))
   }
@@ -56,6 +73,8 @@ normalize_data <- function (A) {
   A_norm <- A_norm * 10E3
   A_norm <- log(A_norm +1);
 }
+#' @rdname alra
+#' @export choose_k
 choose_k <- function (A_norm,K=100, thresh=6, noise_start=80,q=2,use.mkl=F, mkl.seed =-1) {
   #  Heuristic for choosing rank k for the low rank approximation based on
   #  statistics of the spacings between consecutive singular values. Finds
@@ -98,11 +117,17 @@ choose_k <- function (A_norm,K=100, thresh=6, noise_start=80,q=2,use.mkl=F, mkl.
   }
   diffs <- rsvd_out$d[1:(length(rsvd_out$d)-1)] - rsvd_out$d[2:length(rsvd_out$d)]
   mu <- mean(diffs[noise_svals-1])
-  sigma <- sd(diffs[noise_svals-1])
+  sigma <- stats::sd(diffs[noise_svals-1])
   num_of_sds <- (diffs-mu)/sigma
-  k <- max (which(num_of_sds > thresh))
+  signal <- which(num_of_sds > thresh)
+  if (length(signal) == 0) {
+    stop("ALRA found no signal above the noise, so the data cannot be imputed.")
+  }
+  k <- max(signal)
   return (list( k=k,num_of_sds = num_of_sds,d=rsvd_out$d))
 }
+#' @rdname alra
+#' @export alra
 alra <- function( A_norm, k=0,q=10, quantile.prob = 0.001, use.mkl = F, mkl.seed=-1) {
   # Computes the k-rank approximation to A_norm and adjusts it according to the
   # error distribution learned from the negative values.
@@ -132,8 +157,8 @@ alra <- function( A_norm, k=0,q=10, quantile.prob = 0.001, use.mkl = F, mkl.seed
   #     A_norm_rank15_cor <- result.completed[[3]] # The actual adjusted, completed matrix
 
   cat(sprintf("Read matrix with %d cells and %d genes\n", nrow(A_norm), ncol(A_norm)))
-  if (class(A_norm) != 'matrix') {
-    stop(sprintf("A_norm is of class %s, but it should be of class matrix. Did you forget to run as.matrix()?",class(A_norm)))
+  if (!is.matrix(A_norm)) {
+    stop(sprintf("A_norm is of class %s, but it should be of class matrix. Did you forget to run as.matrix()?",class(A_norm)[1]))
   }
 
   if (k ==0 ) {
@@ -151,17 +176,17 @@ alra <- function( A_norm, k=0,q=10, quantile.prob = 0.001, use.mkl = F, mkl.seed
   }else {
     fastDecomp_noc <- randomized.svd(A_norm,k,q=q, method='rsvd-mkl', mkl.seed=mkl.seed)
   }
-  A_norm_rank_k <- fastDecomp_noc$u[,1:k]%*%diag(fastDecomp_noc$d[1:k])%*% t(fastDecomp_noc$v[,1:k])
+  A_norm_rank_k <- fastDecomp_noc$u[,1:k,drop=FALSE]%*%diag(fastDecomp_noc$d[1:k],nrow=k)%*% t(fastDecomp_noc$v[,1:k,drop=FALSE])
 
 
   cat(sprintf("Find the %f quantile of each gene\n", quantile.prob))
   #A_norm_rank_k_mins <- abs(apply(A_norm_rank_k,2,min))
-  A_norm_rank_k_mins <- abs(apply(A_norm_rank_k,2,FUN=function(x) quantile(x,quantile.prob)))
+  A_norm_rank_k_mins <- abs(apply(A_norm_rank_k,2,FUN=function(x) stats::quantile(x,quantile.prob)))
   cat("Sweep\n")
   A_norm_rank_k_cor <- replace(A_norm_rank_k, A_norm_rank_k <= A_norm_rank_k_mins[col(A_norm_rank_k)], 0)
 
 
-  sd_nonzero <- function(x) sd(x[!x == 0])
+  sd_nonzero <- function(x) stats::sd(x[!x == 0])
   sigma_1 <- apply(A_norm_rank_k_cor, 2, sd_nonzero)
   sigma_2 <- apply(A_norm, 2, sd_nonzero)
   mu_1 <- colSums(A_norm_rank_k_cor)/colSums(!!A_norm_rank_k_cor)
@@ -174,7 +199,7 @@ alra <- function( A_norm, k=0,q=10, quantile.prob = 0.001, use.mkl = F, mkl.seed
   sigma_1_2 <- sigma_2/sigma_1
   toadd  <- -1*mu_1*sigma_2/sigma_1 + mu_2
 
-  A_norm_rank_k_temp <- A_norm_rank_k_cor[,toscale]
+  A_norm_rank_k_temp <- A_norm_rank_k_cor[,toscale,drop=FALSE]
   A_norm_rank_k_temp <- sweep(A_norm_rank_k_temp,2, sigma_1_2[toscale],FUN = "*")
   A_norm_rank_k_temp <- sweep(A_norm_rank_k_temp,2, toadd[toscale],FUN = "+")
 

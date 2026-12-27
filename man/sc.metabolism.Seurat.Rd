@@ -2,20 +2,56 @@
 % Please edit documentation in R/compute_metabolism_Seurat.R
 \name{sc.metabolism.Seurat}
 \alias{sc.metabolism.Seurat}
-\title{scMetabolism}
+\title{Quantify metabolic pathway activity in a Seurat object}
 \usage{
 sc.metabolism.Seurat(
   obj,
   method = "VISION",
-  imputation = F,
+  imputation = FALSE,
   ncores = 2,
   metabolism.type = "KEGG"
 )
 }
+\arguments{
+\item{obj}{A Seurat object with UMI counts in its \code{RNA} assay.}
+
+\item{method}{Scoring method: \code{"VISION"}, \code{"AUCell"}, \code{"ssGSEA"} or \code{"GSVA"}.
+Upper and lower case are treated alike.}
+
+\item{imputation}{Whether to impute the data with \code{\link[=alra]{alra()}} before scoring.
+Needs at least 100 cells and 100 genes.}
+
+\item{ncores}{Number of CPU cores. Used by \code{VISION}, \code{ssGSEA} and \code{GSVA};
+\code{AUCell} runs on one core.}
+
+\item{metabolism.type}{Pathway collection: \code{"KEGG"} (85 pathways) or
+\code{"REACTOME"} (82 pathways).}
+}
+\value{
+\code{obj} with the scores added. Get the matrix (pathways in rows, cells
+in columns) with \code{obj@assays$METABOLISM$score}.
+}
 \description{
-scMetabolism
+Scores every cell from the counts of the \code{RNA} assay and stores the result in
+a new \code{METABOLISM} assay. Works with Seurat v4 and v5, including v5 objects
+whose counts are split into several layers.
 }
+\section{Reproducibility}{
+
+\code{AUCell} ranks genes with equal counts in random order, and the imputation
+uses a randomized decomposition. Call \code{\link[=set.seed]{set.seed()}} first to get the same
+scores every time.
+}
+
+\section{Memory}{
+
+Counts are kept sparse for \code{VISION}, \code{AUCell} and \code{ssGSEA}. \code{GSVA} and the
+imputation need the whole matrix in dense form, so they suit small datasets.
+}
+
 \examples{
-sc.metabolism.Seurat()
+\dontrun{
+obj <- sc.metabolism.Seurat(obj, method = "AUCell", metabolism.type = "KEGG")
+scores <- obj@assays$METABOLISM$score
 }
-\keyword{scMetabolism}
+}

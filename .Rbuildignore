@@ -1,0 +1,6 @@
+^.*\.Rproj$
+^\.Rproj\.user$
+^\.github$
+^logo\.jpg$
+^scmetab_.*\.png$
+^LICENSE$

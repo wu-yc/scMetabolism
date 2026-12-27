@@ -2,23 +2,61 @@
 % Please edit documentation in R/visualize_metabolism.R
 \name{plot.metabolism}
 \alias{plot.metabolism}
-\title{A Cat Function}
+\alias{DimPlot.metabolism}
+\alias{DotPlot.metabolism}
+\alias{BoxPlot.metabolism}
+\title{Plot pathway activity}
 \usage{
-\method{plot}{metabolism}(
+DimPlot.metabolism(
   obj,
   pathway,
   dimention.reduction.type = "umap",
-  dimention.reduction.run = T,
+  dimention.reduction.run = TRUE,
   size = 1
 )
+
+DotPlot.metabolism(obj, pathway, phenotype, norm = "y")
+
+BoxPlot.metabolism(obj, pathway, phenotype, ncol = 1)
 }
 \arguments{
-\item{love}{Do you love cats? Defaults to TRUE.}
+\item{obj}{A Seurat object returned by \code{\link[=sc.metabolism.Seurat]{sc.metabolism.Seurat()}}.}
+
+\item{pathway}{Name of the pathway, as in
+\code{rownames(obj@assays$METABOLISM$score)}. \code{DotPlot.metabolism()} and
+\code{BoxPlot.metabolism()} accept several.}
+
+\item{dimention.reduction.type}{\code{"umap"}, \code{"tsne"} or the name of another
+reduction in \code{obj}.}
+
+\item{dimention.reduction.run}{Whether to run UMAP or t-SNE again on up to 40
+principal components. Set it to \code{FALSE} to plot the reduction that is
+already in \code{obj}.}
+
+\item{size}{Point size.}
+
+\item{phenotype}{Name of the metadata column that defines the groups, or
+\code{"ident"} for the active identities of \code{obj}. The order of a factor is kept.}
+
+\item{norm}{Rescale the median scores to 0 to 1 within each pathway (\code{"y"}),
+within each group (\code{"x"}), or not at all (\code{"na"}).}
+
+\item{ncol}{Number of columns of panels.}
+}
+\value{
+A ggplot object.
 }
 \description{
-This function allows you to express your love of cats.
+\code{DimPlot.metabolism()} colours the cells of a UMAP or t-SNE by the score of
+one pathway. \code{DotPlot.metabolism()} shows the median score of each group of
+cells. \code{BoxPlot.metabolism()} shows the distribution of the scores in each
+group.
 }
 \examples{
-plot.metabolism()
+\dontrun{
+pathways <- c("Glycolysis / Gluconeogenesis", "Citrate cycle (TCA cycle)")
+DimPlot.metabolism(obj, pathways[1], dimention.reduction.run = FALSE)
+DotPlot.metabolism(obj, pathways, phenotype = "ident")
+BoxPlot.metabolism(obj, pathways, phenotype = "ident")
 }
-\keyword{cats}
+}
